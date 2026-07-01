@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% block title %}DisasterCare AI{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+    background: linear-gradient(175deg,#fff1e6 0%,#fde8d8 20%,
+                #fcd0b0 45%,#fbb07a 70%,#f97316 100%) !important;
+    min-height: 100vh;
+}
+.chat-header {
+    background: linear-gradient(135deg,#f97316,#e11d48);
+    border-radius: 16px;
+    padding: 25px;
+    color: white;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.chat-container {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(251,146,60,0.25);
+    box-shadow: 0 4px 20px rgba(249,115,22,0.1);
+    overflow: hidden;
+}
+.chat-form {
+    padding: 20px;
+    border-bottom: 1px solid rgba(251,146,60,0.2);
+}
+.chat-response {
+    padding: 20px;
+    background: rgba(255,255,255,0.5);
+}
+.question-bubble {
+    background: linear-gradient(135deg,#f97316,#e11d48);
+    color: white;
+    border-radius: 16px 16px 4px 16px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: inline-block;
+    max-width: 80%;
+    float: right;
+    clear: both;
+}
+.answer-bubble {
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(251,146,60,0.2);
+    border-radius: 4px 16px 16px 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    clear: both;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    font-size: 14px;
+    color: #3c1407;
+}
+.btn-ask {
+    background: linear-gradient(135deg,#f97316,#e11d48);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 10px;
+    font-weight: 600;
+    width: 100%;
+    font-size: 15px;
+}
+.btn-ask:hover {
+    opacity: 0.9;
+    color: white;
+}
+.quick-questions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+.quick-btn {
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(251,146,60,0.4);
+    background: rgba(255,255,255,0.6);
+    color: #9a3412;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.quick-btn:hover {
+    background: rgba(249,115,22,0.1);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="chat-header">
+        <h2>🤖 DisasterCare AI</h2>
+        <p class="mb-0">
+            Emergency guidance • First Aid • Disaster Survival
+        </p>
+        <small style="opacity:0.8">
+            Powered by AI — Available 24/7 during emergencies
+        </small>
+    </div>
+
+    <div class="chat-container">
+
+        <!-- Form -->
+        <div class="chat-form">
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Disaster Select -->
+                {% if active_disasters %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold"
+                           style="color:#7c2d12">
+                        🆘 Current Disaster (Optional)
+                    </label>
+                    <select name="disaster" class="form-select">
+                        <option value="">-- Select disaster --</option>
+                        {% for d in active_disasters %}
+                        <option value="{{ d.disaster_type }} at {{ d.location }}"
+                            {% if disaster == d.disaster_type %}selected{% endif %}>
+                            {{ d.get_disaster_type_display }} —
+                            {{ d.location }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <!-- Question Input -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold"
+                           style="color:#7c2d12">
+                        💬 Your Question
+                    </label>
+                    <textarea name="question"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Ask anything — first aid, evacuation, survival tips..."
+                              id="questionInput">{{ user_question|default:'' }}</textarea>
+                </div>
+
+                <!-- Quick Questions -->
+                <div class="quick-questions">
+                    <span style="font-size:11px;color:#fb923c;
+                                 align-self:center">
+                        Quick ask:
+                    </span>
+                    <button type="button" class="quick-btn"
+                            onclick="setQuestion('Someone is drowning, what should I do?')">
+                        🌊 Drowning
+                    </button>
+                    <button type="button" class="quick-btn"
+                            onclick="setQuestion('Snake bite first aid steps?')">
+                        🐍 Snake Bite
+                    </button>
+                    <button type="button" class="quick-btn"
+                            onclick="setQuestion('How to treat burn injury at home?')">
+                        🔥 Burns
+                    </button>
+                    <button type="button" class="quick-btn"
+                            onclick="setQuestion('What to do during earthquake?')">
+                        🌍 Earthquake
+                    </button>
+                    <button type="button" class="quick-btn"
+                            onclick="setQuestion('How to purify flood water for drinking?')">
+                        💧 Water Safety
+                    </button>
+                    <button type="button" class="quick-btn"
+                            onclick="setQuestion('CPR steps for unconscious person?')">
+                        ❤️ CPR
+                    </button>
+                </div>
+
+                <button type="submit" class="btn btn-ask mt-3">
+                    🤖 Get Emergency Guidance
+                </button>
+            </form>
+        </div>
+
+        <!-- Response -->
+        {% if response %}
+        <div class="chat-response">
+
+            <!-- User Question -->
+            <div style="overflow:hidden;margin-bottom:10px">
+                <div class="question-bubble">
+                    💬 {{ user_question }}
+                </div>
+            </div>
+
+            <!-- AI Response -->
+            <div style="overflow:hidden">
+                <div style="font-size:11px;color:#fb923c;
+                             margin-bottom:6px">
+                    🤖 DisasterCare AI
+                </div>
+                <div class="answer-bubble">{{ response }}</div>
+            </div>
+
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Back Button -->
+    <div class="mt-3">
+        <a href="/volunteers/dashboard/"
+           class="btn btn-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setQuestion(text) {
+    document.getElementById('questionInput').value = text;
+    document.getElementById('questionInput').focus();
+}
+</script>
+{% endblock %}

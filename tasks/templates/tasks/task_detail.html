@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Task Detail{% endblock %}
+
+{% block extra_css %}
+<style>
+    .task-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Task Header -->
+    <div class="task-header">
+        <h3>📋 {{ task.get_task_type_display }}</h3>
+        <p class="mb-1">🆘 Disaster: {{ task.disaster }}</p>
+        <p class="mb-1">
+            ⏰ Reporting: {{ task.reporting_time|date:"d-m-Y H:i" }}
+        </p>
+        <span class="badge bg-light text-dark">
+            {{ task.get_status_display }}
+        </span>
+        {% if task.sms_sent %}
+            <span class="badge bg-success ms-2">📧 Email Sent</span>
+        {% else %}
+            <span class="badge bg-danger ms-2">📧 Email Failed</span>
+        {% endif %}
+    </div>
+
+    <!-- Assigned Volunteer -->
+    {% if task.assigned_volunteer %}
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-success text-white">
+            ✅ Assigned Volunteer
+        </div>
+        <div class="card-body">
+            <table class="table table-borderless mb-0">
+                <tr>
+                    <td><strong>👤 Name</strong></td>
+                    <td>{{ task.assigned_volunteer.name }}</td>
+                </tr>
+                <tr>
+                    <td><strong>📱 Contact</strong></td>
+                    <td>{{ task.assigned_volunteer.contact_number }}</td>
+                </tr>
+                <tr>
+                    <td><strong>📧 Email</strong></td>
+                    <td>{{ task.assigned_volunteer.email|default:"-" }}</td>
+                </tr>
+                <tr>
+                    <td><strong>📍 Location</strong></td>
+                    <td>{{ task.assigned_volunteer.location }}</td>
+                </tr>
+                <tr>
+                    <td><strong>🛠️ Skill</strong></td>
+                    <td>
+                        <span class="badge bg-primary">
+                            {{ task.assigned_volunteer.get_skill_display }}
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- AI Reason -->
+    {% if task.ai_matching_reason %}
+    <div class="card mb-3 shadow-sm">
+        <div class="card-header bg-info text-white">
+            🤖 AI Matching Reason
+        </div>
+        <div class="card-body">
+            {{ task.ai_matching_reason }}
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+        <div class="alert alert-warning">
+            ⚠️ No volunteer assigned yet.
+        </div>
+    {% endif %}
+
+    <!-- Navigation -->
+    <div class="mt-3">
+        <a href="/disasters/task-list/" class="btn btn-primary me-2">
+            📋 All Tasks
+        </a>
+        <a href="/disasters/create-task/" class="btn btn-success me-2">
+            ➕ New Task
+        </a>
+        <a href="/disasters/list/" class="btn btn-outline-secondary">
+            🆘 Disasters List
+        </a>
+    </div>
+
+</div>
+{% endblock %}

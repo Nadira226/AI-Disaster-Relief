@@ -1,0 +1,542 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+@keyframes float {
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-6px)}
+}
+@keyframes twinkle {
+    0%,100%{opacity:0.1}50%{opacity:0.9}
+}
+@keyframes cloudDrift1 {
+    0%,100%{transform:translateX(0)}
+    50%{transform:translateX(18px)}
+}
+@keyframes cloudDrift2 {
+    0%,100%{transform:translateX(0)}
+    50%{transform:translateX(-14px)}
+}
+@keyframes shimmer {
+    0%,100%{opacity:0.7}50%{opacity:1}
+}
+@keyframes pulse {
+    0%,100%{transform:scale(1)}50%{transform:scale(1.05)}
+}
+@keyframes birdFly {
+    0%{transform:translate(0,0)}
+    100%{transform:translate(200px,-20px)}
+}
+
+body {
+    background: linear-gradient(175deg,#fff1e6 0%,#fde8d8 20%,
+                #fcd0b0 45%,#fbb07a 70%,#f97316 100%) !important;
+    min-height: 100vh;
+    font-size: 14px;
+}
+
+/* Stat Cards */
+.uni-stat-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 22px;
+    border: 1px solid rgba(251,146,60,0.25);
+    box-shadow: 0 4px 20px rgba(249,115,22,0.12);
+    height: 130px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s;
+}
+.uni-stat-card:hover { transform: translateY(-4px); }
+.uni-stat-label {
+    font-size: 11px;
+    color: #ea580c;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    font-weight: 600;
+}
+.uni-stat-value {
+    font-size: 36px;
+    font-weight: 600;
+    color: #7c2d12;
+    line-height: 1;
+}
+.uni-stat-sub {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* Section Cards */
+.uni-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(251,146,60,0.25);
+    box-shadow: 0 4px 20px rgba(249,115,22,0.1);
+    overflow: hidden;
+    height: 100%;
+    min-height: 280px;
+}
+.uni-card-header {
+    background: linear-gradient(135deg,
+        rgba(249,115,22,0.9),rgba(225,29,72,0.9));
+    padding: 14px 18px;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.uni-card-header a {
+    font-size: 12px;
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+}
+.uni-card-body { padding: 16px; }
+
+.row-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(251,146,60,0.1);
+    font-size: 14px;
+}
+.row-item:last-child { border-bottom: none; }
+.row-item-title {
+    font-size: 13px;
+    color: #7c2d12;
+    font-weight: 500;
+}
+.row-item-sub {
+    font-size: 12px;
+    color: #fb923c;
+    margin-top: 2px;
+}
+
+/* Badges */
+.badge-free {
+    font-size: 11px;
+    background: rgba(34,197,94,0.15);
+    color: #15803d;
+    padding: 3px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(34,197,94,0.25);
+}
+.badge-busy {
+    font-size: 11px;
+    background: rgba(251,191,36,0.15);
+    color: #d97706;
+    padding: 3px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(251,191,36,0.25);
+}
+.badge-danger {
+    font-size: 11px;
+    background: rgba(239,68,68,0.15);
+    color: #b91c1c;
+    padding: 3px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(239,68,68,0.25);
+}
+
+/* Map */
+#map {
+    height: 420px !important;
+    width: 100% !important;
+    border-radius: 0 0 12px 12px;
+}
+
+/* Quick Action Buttons */
+.quick-btn {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(251,146,60,0.3);
+    color: #9a3412;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    width: 100%;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+}
+.quick-btn:hover {
+    background: rgba(249,115,22,0.1);
+    color: #7c2d12;
+    transform: translateY(-2px);
+}
+.quick-btn-primary {
+    background: linear-gradient(135deg,#f97316,#e11d48);
+    color: white;
+    border: none;
+}
+.quick-btn-primary:hover {
+    opacity: 0.9;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.severity-low      { background: #28a745; color: white; }
+.severity-medium   { background: #ffc107; color: #000; }
+.severity-high     { background: #fd7e14; color: white; }
+.severity-critical { background: #dc3545; color: white; }
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 1.5s infinite;
+    margin-left: 6px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Animated Sky Background -->
+<div style="position:fixed;top:0;left:0;right:0;height:300px;
+            pointer-events:none;z-index:0;overflow:hidden">
+    <svg viewBox="0 0 900 300" preserveAspectRatio="none"
+         style="width:100%;height:100%">
+        <defs>
+            <radialGradient id="sunGlow" cx="50%" cy="90%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.5"/>
+                <stop offset="60%" stop-color="#fb923c" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+            </radialGradient>
+        </defs>
+        <circle cx="450" cy="280" r="90" fill="url(#sunGlow)"/>
+        <circle cx="450" cy="280" r="50" fill="#fef08a" opacity="0.25"
+                style="animation:shimmer 3s infinite"/>
+        <circle cx="80" cy="25" r="1" fill="#7c2d12"
+                style="animation:twinkle 3s infinite"/>
+        <circle cx="200" cy="15" r="1.2" fill="#7c2d12"
+                style="animation:twinkle 2s infinite 0.5s"/>
+        <circle cx="600" cy="18" r="1.2" fill="#7c2d12"
+                style="animation:twinkle 2.5s infinite 0.3s"/>
+        <g style="animation:birdFly 10s linear infinite">
+            <path d="M60,55 Q65,50 70,55 Q75,50 80,55"
+                  stroke="#c2410c" stroke-width="1.5" fill="none"/>
+            <path d="M85,45 Q90,40 95,45 Q100,40 105,45"
+                  stroke="#c2410c" stroke-width="1.5" fill="none"/>
+        </g>
+        <g style="animation:cloudDrift1 8s ease-in-out infinite">
+            <ellipse cx="160" cy="70" rx="70" ry="18"
+                     fill="#fff7ed" opacity="0.6"/>
+            <ellipse cx="125" cy="76" rx="38" ry="13"
+                     fill="#fff7ed" opacity="0.5"/>
+        </g>
+        <g style="animation:cloudDrift2 10s ease-in-out infinite 2s">
+            <ellipse cx="700" cy="55" rx="90" ry="20"
+                     fill="#fff7ed" opacity="0.5"/>
+            <ellipse cx="750" cy="58" rx="52" ry="14"
+                     fill="#fff7ed" opacity="0.4"/>
+        </g>
+        <path d="M0,220 Q150,160 300,200 Q450,240 600,190
+                 Q750,140 900,210 L900,300 L0,300 Z"
+              fill="#fed7aa" opacity="0.4"/>
+        <path d="M0,250 Q200,215 400,235 Q600,255 900,230
+                 L900,300 L0,300 Z"
+              fill="#fdba74" opacity="0.3"/>
+    </svg>
+</div>
+
+<div class="container-fluid p-4" style="position:relative;z-index:1">
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="uni-stat-card"
+                 style="animation:float 3s ease-in-out infinite">
+                <div class="uni-stat-label">👥 Volunteers</div>
+                <div class="uni-stat-value">{{ total_volunteers }}</div>
+                <div class="uni-stat-sub">
+                    <span class="badge-free">
+                        ✅ {{ available_volunteers }} free
+                    </span>
+                    <span class="badge-busy">
+                        ⏳ {{ assigned_volunteers }} busy
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="uni-stat-card"
+                 style="animation:float 3s ease-in-out infinite 0.4s;
+                        border-color:rgba(239,68,68,0.2)">
+                <div class="uni-stat-label" style="color:#dc2626">
+                    🆘 Disasters
+                </div>
+                <div class="uni-stat-value" style="color:#7f1d1d">
+                    {{ active_disasters }}
+                </div>
+                <div class="uni-stat-sub">
+                    <span class="badge-danger">🔴 Active now</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="uni-stat-card"
+                 style="animation:float 3s ease-in-out infinite 0.8s">
+                <div class="uni-stat-label">📋 Tasks</div>
+                <div class="uni-stat-value">{{ total_tasks }}</div>
+                <div class="uni-stat-sub">
+                    <span class="badge-free">
+                        ✅ {{ completed_tasks }} done
+                    </span>
+                    <span class="badge-busy">
+                        ⏳ {{ pending_tasks }} left
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="uni-stat-card"
+                 style="animation:float 3s ease-in-out infinite 1.2s">
+                <div class="uni-stat-label">📦 Resources</div>
+                <div class="uni-stat-value">{{ total_volunteers }}</div>
+                <div class="uni-stat-sub">
+                    <span class="badge-danger">⚠️ Check stock</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <a href="/volunteers/list/" class="quick-btn">
+                👥 All Volunteers
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/disasters/report/" class="quick-btn quick-btn-primary">
+                🆘 Report Disaster
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/disasters/create-task/" class="quick-btn">
+                🤖 Create Task (AI)
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/resources/" class="quick-btn">
+                📦 Resources
+            </a>
+        </div>
+    </div>
+
+    <!-- Live Map -->
+    <div class="uni-card mb-3" style="min-height:auto">
+        <div class="uni-card-header">
+            <span>
+                📍 Live Location Map
+                <span class="live-dot"></span>
+            </span>
+            <span style="font-size:11px;color:rgba(255,255,255,0.85);
+                         background:rgba(255,255,255,0.2);
+                         padding:3px 10px;border-radius:10px">
+                Live
+            </span>
+        </div>
+        <div id="map"></div>
+        <div style="padding:10px 16px;display:flex;gap:16px;
+                    border-top:1px solid rgba(251,146,60,0.15)">
+            <span style="font-size:13px;color:#15803d">
+                🟢 Available
+            </span>
+            <span style="font-size:13px;color:#d97706">
+                🟠 Assigned
+            </span>
+            <span style="font-size:13px;color:#dc2626">
+                🔴 Disaster
+            </span>
+        </div>
+    </div>
+
+    <!-- Bottom Cards -->
+    <div class="row g-3">
+
+        <!-- Active Disasters -->
+        <div class="col-md-4">
+            <div class="uni-card">
+                <div class="uni-card-header">
+                    <span>🆘 Active Disasters</span>
+                    <a href="/disasters/list/">View all →</a>
+                </div>
+                <div class="uni-card-body">
+                    {% for d in recent_disasters %}
+                    <div class="row-item">
+                        <div>
+                            <div class="row-item-title">
+                                {{ d.get_disaster_type_display }}
+                            </div>
+                            <div class="row-item-sub">
+                                📍 {{ d.location }}
+                            </div>
+                        </div>
+                        <span class="badge severity-{{ d.severity }}
+                                     px-2 py-1 rounded-pill"
+                              style="font-size:11px">
+                            {{ d.get_severity_display }}
+                        </span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4"
+                         style="color:#fb923c;font-size:14px">
+                        ✅ No active disasters!
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Tasks -->
+        <div class="col-md-4">
+            <div class="uni-card">
+                <div class="uni-card-header">
+                    <span>📋 Recent Tasks</span>
+                    <a href="/disasters/task-list/">View all →</a>
+                </div>
+                <div class="uni-card-body">
+                    {% for t in recent_tasks %}
+                    <div class="row-item">
+                        <div>
+                            <div class="row-item-title">
+                                {{ t.get_task_type_display }}
+                            </div>
+                            <div class="row-item-sub">
+                                👤 {% if t.assigned_volunteer %}
+                                    {{ t.assigned_volunteer.name }}
+                                {% else %}
+                                    Not assigned
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if t.sms_sent %}
+                            <span class="badge-free">📧 Sent</span>
+                        {% else %}
+                            <span class="badge-danger">📧 No</span>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4"
+                         style="color:#fb923c;font-size:14px">
+                        ⚠️ No tasks yet!
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Volunteers -->
+        <div class="col-md-4">
+            <div class="uni-card">
+                <div class="uni-card-header">
+                    <span>👥 Recent Volunteers</span>
+                    <a href="/volunteers/list/">View all →</a>
+                </div>
+                <div class="uni-card-body">
+                    {% for v in recent_volunteers %}
+                    <div class="row-item">
+                        <div>
+                            <div class="row-item-title">
+                                {{ v.name }}
+                            </div>
+                            <div class="row-item-sub">
+                                🛠️ {{ v.get_skill_display }}
+                            </div>
+                        </div>
+                        <span class="
+                            {% if v.status == 'available' %}badge-free
+                            {% elif v.status == 'assigned' %}badge-busy
+                            {% else %}badge-danger{% endif %}">
+                            {{ v.get_status_display }}
+                        </span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4"
+                         style="color:#fb923c;font-size:14px">
+                        ⚠️ No volunteers yet!
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    const map = L.map('map').setView([11.0168, 76.9558], 12);
+
+    L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+        {attribution: '© OpenStreetMap © CARTO', maxZoom: 19}
+    ).addTo(map);
+
+    const volunteers = {{ volunteers_json|safe }};
+    volunteers.forEach(v => {
+        const color = v.status === 'available' ? '#16a34a' : '#ea580c';
+        const icon = L.divIcon({
+            html: `<div style="background:${color};color:white;
+                   padding:5px 10px;border-radius:8px;
+                   font-size:12px;font-weight:600;
+                   box-shadow:0 3px 10px rgba(0,0,0,0.2);
+                   white-space:nowrap">
+                   👤 ${v.name}</div>`,
+            className: '',
+            iconAnchor: [0,0]
+        });
+        L.marker([v.lat, v.lon], {icon})
+            .addTo(map)
+            .bindPopup(`<b>👤 ${v.name}</b><br>
+                       🛠️ ${v.skill}<br>
+                       📍 ${v.location}<br>
+                       📌 <span style="color:${color};font-weight:bold">
+                       ${v.status_display}</span>`);
+    });
+
+    const disasters = {{ disasters_json|safe }};
+    const severityColor = {
+        'low':'#16a34a','medium':'#d97706',
+        'high':'#ea580c','critical':'#dc2626'
+    };
+    disasters.forEach(d => {
+        const color = severityColor[d.severity] || '#dc2626';
+        const icon = L.divIcon({
+            html: `<div style="background:${color};color:white;
+                   padding:5px 10px;border-radius:8px;
+                   font-size:12px;font-weight:600;
+                   box-shadow:0 3px 10px rgba(0,0,0,0.2);
+                   white-space:nowrap">
+                   🆘 ${d.type}</div>`,
+            className: '',
+            iconAnchor: [0,0]
+        });
+        L.circle([d.lat, d.lon], {
+            color:color, fillColor:color,
+            fillOpacity:0.12, radius:500, weight:2
+        }).addTo(map);
+        L.marker([d.lat, d.lon], {icon})
+            .addTo(map)
+            .bindPopup(`<b>🆘 ${d.type}</b><br>
+                       📍 ${d.location}<br>
+                       ⚠️ ${d.severity_display}<br>
+                       📝 ${d.description}`);
+    });
+</script>
+{% endblock %}

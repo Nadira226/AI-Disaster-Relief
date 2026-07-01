@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Task List{% endblock %}
+
+{% block extra_css %}
+<style>
+    .header-bar {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    .status-pending     { background: #ffc107; color: #000; }
+    .status-in_progress { background: #17a2b8; color: white; }
+    .status-completed   { background: #28a745; color: white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="header-bar d-flex justify-content-between align-items-center">
+        <div>
+            <h3>📋 All Tasks</h3>
+            <p class="mb-0">Total: {{ tasks.count }} tasks</p>
+        </div>
+        <a href="/disasters/create-task/" class="btn btn-light">
+            ➕ New Task
+        </a>
+    </div>
+
+    {% if tasks %}
+    <div class="table-responsive">
+        <table class="table table-hover bg-white shadow-sm rounded">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Task</th>
+                    <th>Disaster</th>
+                    <th>Volunteer</th>
+                    <th>Reporting Time</th>
+                    <th>Status</th>
+                    <th>Email</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tasks %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ t.get_task_type_display }}</strong></td>
+                    <td>📍 {{ t.disaster.location }}</td>
+                    <td>
+                        {% if t.assigned_volunteer %}
+                            👤 {{ t.assigned_volunteer.name }}
+                        {% else %}
+                            <span class="text-muted">Not assigned</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ t.reporting_time|date:"d-m-Y H:i" }}</td>
+                    <td>
+                        <span class="badge status-{{ t.status }}">
+                            {{ t.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if t.sms_sent %}
+                            <span class="badge bg-success">✅ Sent</span>
+                        {% else %}
+                            <span class="badge bg-danger">❌ No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/disasters/task/{{ t.pk }}/"
+                           class="btn btn-sm btn-primary">
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-warning text-center">
+            ⚠️ No tasks available. Create a new task!
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

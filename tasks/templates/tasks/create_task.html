@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Create Task{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card-header-custom {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px 15px 0 0;
+        padding: 20px;
+        text-align: center;
+    }
+    .btn-create {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+    .card { border-radius: 15px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header-custom">
+                    <h3>📋 Create Task</h3>
+                    <p class="mb-0">
+                        AI automatically assigns the best volunteer
+                    </p>
+                </div>
+                <div class="card-body p-4">
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                🆘 {{ form.disaster.label }}
+                            </label>
+                            {{ form.disaster }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                📋 {{ form.task_type.label }}
+                            </label>
+                            {{ form.task_type }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                ⏰ {{ form.reporting_time.label }}
+                            </label>
+                            {{ form.reporting_time }}
+                        </div>
+
+                        <div class="alert alert-info">
+                            🤖 AI will automatically find the best
+                            volunteer and send Email notification!
+                        </div>
+
+                        <button type="submit" class="btn btn-create">
+                            ✅ Create Task & Assign Volunteer
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a href="/disasters/task-list/" class="text-muted">
+                            📋 View All Tasks
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

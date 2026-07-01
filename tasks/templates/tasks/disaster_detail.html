@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Disaster Detail{% endblock %}
+
+{% block extra_css %}
+<style>
+    .disaster-header {
+        background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+        color: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    .ai-card { border: 2px solid #667eea; border-radius: 10px; }
+    .ai-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 8px 8px 0 0;
+    }
+    .volunteer-result {
+        background: #d4edda;
+        border-radius: 8px;
+        padding: 15px;
+    }
+    .btn-ai {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        width: 100%;
+    }
+    .severity-low      { background: #28a745; }
+    .severity-medium   { background: #ffc107; color: #000; }
+    .severity-high     { background: #fd7e14; }
+    .severity-critical { background: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Disaster Info -->
+    <div class="disaster-header">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h2>{{ disaster.get_disaster_type_display }}</h2>
+                <p class="mb-1">📍 {{ disaster.location }}</p>
+                <p class="mb-1">📝 {{ disaster.description }}</p>
+                <small>
+                    Reported by: {{ disaster.reported_by }} |
+                    {{ disaster.reported_at|date:"d-m-Y H:i" }}
+                </small>
+            </div>
+            <span class="badge severity-{{ disaster.severity }} fs-6 p-2">
+                {{ disaster.get_severity_display }}
+            </span>
+        </div>
+    </div>
+
+    <!-- AI Matching Section -->
+    <div class="ai-card mb-4">
+        <div class="ai-header">
+            <h5 class="mb-0">🤖 AI Volunteer Matching</h5>
+        </div>
+        <div class="p-4">
+            {% if not ai_volunteer %}
+                <p class="text-muted mb-3">
+                    Click the button — AI will automatically select the best volunteer!
+                </p>
+                <form method="POST">
+                    {% csrf_token %}
+                    <button type="submit"
+                            name="find_volunteer"
+                            class="btn btn-ai">
+                        🤖 Find Best Volunteer (AI)
+                    </button>
+                </form>
+            {% else %}
+                <div class="volunteer-result mb-3">
+                    <h5>✅ AI Selected Volunteer:</h5>
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <td><strong>👤 Name</strong></td>
+                            <td>{{ ai_volunteer.name }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>📱 Contact</strong></td>
+                            <td>{{ ai_volunteer.contact_number }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>📍 Location</strong></td>
+                            <td>{{ ai_volunteer.location }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🛠️ Skill</strong></td>
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ ai_volunteer.get_skill_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>⏱️ Est. Arrival</strong></td>
+                            <td>{{ ai_arrival }} minutes</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="alert alert-info">
+                    <strong>🤖 AI Reason:</strong><br>
+                    {{ ai_reason }}
+                </div>
+                <form method="POST">
+                    {% csrf_token %}
+                    <button type="submit"
+                            name="find_volunteer"
+                            class="btn btn-outline-primary">
+                        🔄 Find Another Volunteer
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="/disasters/list/" class="btn btn-secondary">
+        ← Back to Disasters
+    </a>
+
+</div>
+{% endblock %}

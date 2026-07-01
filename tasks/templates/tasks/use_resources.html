@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Use Resources{% endblock %}
+
+{% block extra_css %}
+<style>
+body {
+    background: linear-gradient(175deg,#fff1e6 0%,#fde8d8 20%,
+                #fcd0b0 45%,#fbb07a 70%,#f97316 100%) !important;
+    min-height: 100vh;
+}
+.header-bar {
+    background: linear-gradient(135deg,#f97316,#e11d48);
+    color: white;
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+}
+.resource-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(251,146,60,0.25);
+    padding: 16px;
+    margin-bottom: 12px;
+}
+.stock-low { border-left: 4px solid #dc3545; }
+.stock-ok  { border-left: 4px solid #28a745; }
+.btn-update {
+    background: linear-gradient(135deg,#f97316,#e11d48);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    width: 100%;
+    font-weight: 600;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="header-bar">
+        <h3>📦 Use Resources</h3>
+        <p class="mb-0">
+            Task: {{ task.get_task_type_display }} —
+            {{ task.disaster.location }}
+        </p>
+    </div>
+
+    <div class="alert alert-info">
+        💡 Enter the quantity of resources you have used. The stock will be updated automatically!
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% for r in resources %}
+        <div class="resource-card
+            {% if r.quantity <= r.minimum_stock %}stock-low{% else %}stock-ok{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 style="color:#7c2d12">
+                        {{ r.get_resource_type_display }}
+                    </h6>
+                    <small style="color:#fb923c">
+                        📍 {{ r.location }} •
+                        Available: <strong>{{ r.quantity }} {{ r.unit }}</strong>
+                    </small>
+                    {% if r.quantity <= r.minimum_stock %}
+                        <br><small class="text-danger">⚠️ Low stock!</small>
+                    {% endif %}
+                </div>
+                <div style="width:140px">
+                    <input type="number"
+                           name="resource_{{ r.id }}"
+                           class="form-control"
+                           placeholder="0"
+                           min="0"
+                           max="{{ r.quantity }}">
+                    <small class="text-muted">{{ r.unit }}</small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="alert alert-warning">
+            ⚠️ Resources illai.
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-update mt-3">
+            ✅ Update Resource Usage
+        </button>
+    </form>
+
+    <div class="mt-3">
+        <a href="/volunteers/dashboard/" class="btn btn-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+{% endblock %}

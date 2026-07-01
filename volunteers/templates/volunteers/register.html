@@ -1,0 +1,177 @@
+    {% extends 'base.html' %}
+    {% block title %}Volunteer Registration{% endblock %}
+
+    {% block extra_css %}
+    <style>
+        .card-header-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .btn-register {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .card { border-radius: 15px; }
+        .location-hint {
+            background: #e8f4fd;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+        }
+    </style>
+    {% endblock %}
+
+    {% block content %}
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <div class="card shadow">
+                    <div class="card-header-custom">
+                        <h3>👤 Volunteer Registration</h3>
+                        <p class="mb-0">Join the Disaster Relief Team!</p>
+                    </div>
+                    <div class="card-body p-4">
+
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    👤 {{ form.name.label }}
+                                </label>
+                                {{ form.name }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    📱 {{ form.contact_number.label }}
+                                </label>
+                                {{ form.contact_number }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    📧 {{ form.email.label }}
+                                </label>
+                                {{ form.email }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    📍 {{ form.location.label }}
+                                </label>
+                                {{ form.location }}
+                            </div>
+
+                            <!-- Lat/Lon Section -->
+                            <div class="location-hint mb-3">
+                                📌 <strong>Your exact location coordinates:</strong><br>
+                                <small>
+                                    "Go to Google Maps → Search for your area → Right-click on the location → Copy the coordinates."
+                                </small>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">
+                                        🗺️ {{ form.latitude.label }}
+                                    </label>
+                                    {{ form.latitude }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">
+                                        🗺️ {{ form.longitude.label }}
+                                    </label>
+                                    {{ form.longitude }}
+                                </div>
+                            </div>
+
+                            <!-- Auto Location Button -->
+                            <div class="mb-3">
+                                <button type="button"
+                                        class="btn btn-outline-primary w-100"
+                                        onclick="getLocation()">
+                                    📍 Auto Detect My Location
+                                </button>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    🛠️ {{ form.skill.label }}
+                                </label>
+                                {{ form.skill }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                👤 {{ form.username.label }}
+                                </label>
+                                {{ form.username }}
+                                {{ form.username.errors }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                🔒 {{ form.password.label }}
+                                </label>
+                                {{ form.password }}
+                                {{ form.password.errors }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">
+                                    🔒 {{ form.confirm_password.label }}
+                                </label>
+                                {{ form.confirm_password }}
+                                {{ form.confirm_password.errors }}
+                            </div>
+
+                            <button type="submit" class="btn btn-register">
+                                ✅ Register as Volunteer
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-3">
+                            <a href="/volunteers/list/" class="text-muted">
+                                📋 View All Volunteers
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endblock %}
+
+    {% block extra_js %}
+    <script>
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        // Latitude longitude auto fill
+                        document.getElementById('id_latitude').value =
+                            position.coords.latitude.toFixed(6);
+                        document.getElementById('id_longitude').value =
+                            position.coords.longitude.toFixed(6);
+
+                        alert('✅ Location detected successfully!');
+                    },
+                    function(error) {
+                        alert('❌ Location access denied. Manually enter coordinates.');
+                    }
+                );
+            } else {
+                alert('❌ Browser does not support geolocation.');
+            }
+        }
+    </script>
+    {% endblock %}

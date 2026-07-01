@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Report Disaster{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card-header-custom {
+        background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+        color: white;
+        border-radius: 15px 15px 0 0;
+        padding: 20px;
+        text-align: center;
+    }
+    .btn-report {
+        background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+        color: white;
+        border: none;
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+    }
+    .card { border-radius: 15px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow">
+                <div class="card-header-custom">
+                    <h3>🆘 Disaster Report</h3>
+                    <p class="mb-0">Report a disaster-affected area</p>
+                </div>
+                <div class="card-body p-4">
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                🌊 {{ form.disaster_type.label }}
+                            </label>
+                            {{ form.disaster_type }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                📍 {{ form.location.label }}
+                            </label>
+                            {{ form.location }}
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">
+                                    🗺️ {{ form.latitude.label }}
+                                </label>
+                                {{ form.latitude }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">
+                                    🗺️ {{ form.longitude.label }}
+                                </label>
+                                {{ form.longitude }}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                📝 {{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                ⚠️ {{ form.severity.label }}
+                            </label>
+                            {{ form.severity }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                👤 {{ form.reported_by.label }}
+                            </label>
+                            {{ form.reported_by }}
+                        </div>
+
+                        <button type="submit" class="btn btn-report">
+                            🆘 Submit Disaster Report
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

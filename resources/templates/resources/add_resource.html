@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Add Resource{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card-header-custom {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border-radius: 15px 15px 0 0;
+        padding: 20px;
+        text-align: center;
+    }
+    .btn-add {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+    }
+    .card { border-radius: 15px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header-custom">
+                    <h3>📦 Add Resource</h3>
+                    <p class="mb-0">Add new resource stock</p>
+                </div>
+                <div class="card-body p-4">
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                📦 Resource Type
+                            </label>
+                            {{ form.resource_type }}
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">
+                                    🔢 Quantity
+                                </label>
+                                {{ form.quantity }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">
+                                    📏 Unit
+                                </label>
+                                {{ form.unit }}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                📍 Location
+                            </label>
+                            {{ form.location }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                ⚠️ Minimum Stock Alert
+                            </label>
+                            {{ form.minimum_stock }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                📝 Notes
+                            </label>
+                            {{ form.notes }}
+                        </div>
+
+                        <button type="submit" class="btn btn-add">
+                            ➕ Add Resource
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a href="/resources/" class="text-muted">
+                            ← Back to Resources
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

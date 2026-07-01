@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Disaster Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+    .header-bar {
+        background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    .severity-low      { background: #28a745; }
+    .severity-medium   { background: #ffc107; color: #000; }
+    .severity-high     { background: #fd7e14; }
+    .severity-critical { background: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="header-bar d-flex justify-content-between align-items-center">
+        <div>
+            <h3>🆘 Disaster Reports</h3>
+            <p class="mb-0">
+                Active: {{ active_disasters.count }} |
+                Resolved: {{ past_disasters.count }}
+            </p>
+        </div>
+        <a href="/disasters/report/" class="btn btn-light">
+            ➕ New Report
+        </a>
+    </div>
+
+    <!-- Active Disasters -->
+    <h5 class="text-danger mb-3">🔴 Active Disasters</h5>
+    {% if active_disasters %}
+        <div class="row g-3 mb-4">
+            {% for d in active_disasters %}
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <h5>{{ d.get_disaster_type_display }}</h5>
+                            <span class="badge severity-{{ d.severity }}">
+                                {{ d.get_severity_display }}
+                            </span>
+                        </div>
+                        <p class="mb-1">📍 {{ d.location }}</p>
+                        <p class="text-muted mb-1">
+                            {{ d.description|truncatechars:80 }}
+                        </p>
+                        <small class="text-muted">
+                            Reported by: {{ d.reported_by }} |
+                            {{ d.reported_at|date:"d-m-Y H:i" }}
+                        </small>
+                        <div class="mt-2">
+                            <a href="/disasters/detail/{{ d.pk }}/"
+                               class="btn btn-sm btn-danger">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}        
+        </div>
+    {% else %}
+        <div class="alert alert-success mb-4">
+            ✅ There are currently no active disasters.
+        </div>
+    {% endif %}
+
+    <!-- Past Disasters -->
+    {% if past_disasters %}
+    <h5 class="text-muted mb-3">✅ Resolved Disasters</h5>
+    <div class="row g-3">
+        {% for d in past_disasters %}
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100 border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="text-muted">
+                            {{ d.get_disaster_type_display }}
+                        </h6>
+                        <span class="badge bg-secondary">Resolved</span>
+                    </div>
+                    <p class="mb-1 text-muted">📍 {{ d.location }}</p>
+                    <small class="text-muted">
+                        {{ d.reported_at|date:"d-m-Y" }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}        
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

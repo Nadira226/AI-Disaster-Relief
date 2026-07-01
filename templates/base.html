@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Disaster Relief System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <style>
+
+        /* Global Font & Spacing */
+        * {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+        }
+
+        body {
+            font-size: 15px !important;
+            line-height: 1.6;
+        }
+
+        /* Uniform Card Styles */
+        .uni-card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 1px solid rgba(251,146,60,0.25);
+            box-shadow: 0 4px 20px rgba(249,115,22,0.1);
+            overflow: hidden;
+            height: 100%;
+            min-height: 280px;
+        }
+
+        .uni-card-header {
+            background: linear-gradient(135deg,
+                rgba(249,115,22,0.9), rgba(225,29,72,0.9));
+            padding: 14px 18px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .uni-card-body {
+            padding: 16px;
+        }
+
+        .uni-card-body .row-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(251,146,60,0.1);
+            font-size: 14px;
+        }
+
+        .uni-card-body .row-item:last-child {
+            border-bottom: none;
+        }
+
+        .uni-card-body .row-item-title {
+            font-size: 13px;
+            color: #7c2d12;
+            font-weight: 500;
+        }
+
+        .uni-card-body .row-item-sub {
+            font-size: 12px;
+            color: #fb923c;
+            margin-top: 2px;
+        }
+
+        /* Uniform Stat Cards */
+        .uni-stat-card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 22px;
+            border: 1px solid rgba(251,146,60,0.25);
+            box-shadow: 0 4px 20px rgba(249,115,22,0.12);
+            height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .uni-stat-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .uni-stat-label {
+            font-size: 11px;
+            color: #ea580c;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 600;
+        }
+
+        .uni-stat-value {
+            font-size: 36px;
+            font-weight: 600;
+            color: #7c2d12;
+            line-height: 1;
+        }
+
+        .uni-stat-sub {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Uniform Badges */
+        .badge-free {
+            font-size: 11px;
+            background: rgba(34,197,94,0.15);
+            color: #15803d;
+            padding: 3px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(34,197,94,0.25);
+        }
+        .badge-busy {
+            font-size: 11px;
+            background: rgba(251,191,36,0.15);
+            color: #d97706;
+            padding: 3px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(251,191,36,0.25);
+        }
+        .badge-danger {
+            font-size: 11px;
+            background: rgba(239,68,68,0.15);
+            color: #b91c1c;
+            padding: 3px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(239,68,68,0.25);
+        }
+
+        /* Table Styles */
+        .uni-table {
+            width: 100%;
+            font-size: 14px;
+        }
+        .uni-table th {
+            color: #7c2d12;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 12px;
+            border-bottom: 2px solid rgba(251,146,60,0.2);
+        }
+        .uni-table td {
+            padding: 10px 12px;
+            color: #3c1407;
+            border-bottom: 1px solid rgba(251,146,60,0.1);
+            vertical-align: middle;
+        }
+        .uni-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Form Styles */
+        .form-control, .form-select {
+            font-size: 14px !important;
+            padding: 10px 14px !important;
+            border-radius: 10px !important;
+            border: 1px solid rgba(251,146,60,0.3) !important;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #f97316 !important;
+            box-shadow: 0 0 0 3px rgba(249,115,22,0.15) !important;
+        }
+
+        .form-label {
+            font-size: 14px !important;
+            color: #7c2d12 !important;
+            margin-bottom: 6px !important;
+        }
+
+        /* Button Styles */
+        .btn-primary-custom {
+            background: linear-gradient(135deg,#f97316,#e11d48);
+            color: white;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn-primary-custom:hover {
+            opacity: 0.9;
+            color: white;
+        }
+
+        /* Alert Styles */
+        .alert {
+            border-radius: 12px !important;
+            font-size: 14px !important;
+            padding: 14px 18px !important;
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #7c2d12;
+            margin-bottom: 14px;
+        }
+        .navbar-custom {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(251,146,60,0.3);
+            box-shadow: 0 2px 10px rgba(249,115,22,0.1);
+        }
+        .navbar-custom .nav-link {
+            color: #9a3412 !important;
+            border-radius: 6px;
+            padding: 6px 12px !important;
+            transition: background 0.2s;
+            font-size: 13px;
+        }
+        .navbar-custom .nav-link:hover {
+            background: rgba(249,115,22,0.1);
+            color: #7c2d12 !important;
+        }
+        .navbar-brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #7c2d12 !important;
+        }
+        .dropdown-menu {
+            border-radius: 10px;
+            border: 1px solid rgba(251,146,60,0.2);
+            box-shadow: 0 4px 15px rgba(249,115,22,0.15);
+        }
+        .dropdown-item:hover {
+            background: rgba(249,115,22,0.08);
+            color: #7c2d12;
+        }
+        .btn-logout {
+            font-size: 12px;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: linear-gradient(135deg,#f97316,#e11d48);
+            border: none;
+            text-decoration: none;
+        }
+        .btn-login-nav {
+            font-size: 12px;
+            color: #9a3412;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(251,146,60,0.4);
+            background: rgba(255,255,255,0.6);
+            text-decoration: none;
+        }
+        .alert { border-radius: 10px; }
+        .page-content { padding: 20px 0; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-custom px-3">
+    <a class="navbar-brand" href="/">
+        🆘 Disaster Relief
+    </a>
+    <button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+
+            {% if user.is_authenticated %}
+
+                {% if user.is_staff %}
+                <!-- ADMIN MENU -->
+                <li class="nav-item">
+                    <a class="nav-link" href="/">🏠 Dashboard</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#"
+                       data-bs-toggle="dropdown">👥 Volunteers</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/volunteers/list/">📋 All Volunteers</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#"
+                       data-bs-toggle="dropdown">🆘 Disasters</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/disasters/report/">📝 Report Disaster</a></li>
+                        <li><a class="dropdown-item" href="/disasters/list/">📋 All Disasters</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#"
+                       data-bs-toggle="dropdown">📋 Tasks</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/disasters/create-task/">🤖 Create Task (AI)</a></li>
+                        <li><a class="dropdown-item" href="/disasters/task-list/">📋 All Tasks</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#"
+                       data-bs-toggle="dropdown">📦 Resources</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/resources/add/">➕ Add Resource</a></li>
+                        <li><a class="dropdown-item" href="/resources/">📦 All Resources</a></li>
+                    </ul>
+                </li>
+
+            {% else %}
+              <!-- USER/VOLUNTEER MENU -->
+              <li class="nav-item">
+                <a class="nav-link" href="/volunteers/dashboard/">
+                    🏠 My Dashboard
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="/disasters/list/">
+                    🆘 Active Disasters
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="/volunteers/chatbot/">
+                    🤖 AI Chatbot
+                </a>
+              </li>
+           {% endif %}
+            {% endif %}
+        </ul>
+
+        <!-- Right Side -->
+        <ul class="navbar-nav">
+            {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                <li class="nav-item me-2">
+                    <a class="nav-link" href="/admin/">⚙️ Admin Panel</a>
+                </li>
+                {% endif %}
+                <li class="nav-item me-2">
+                    <span class="nav-link">
+                        👤 {{ user.username }}
+                        {% if user.is_staff %}
+                            <span class="badge"
+                                  style="background:linear-gradient(135deg,#f97316,#e11d48);
+                                         font-size:9px">
+                                Admin
+                            </span>
+                        {% endif %}
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <a href="/volunteers/logout/" class="btn-logout">
+                        🚪 Logout
+                    </a>
+                </li>
+            {% else %}
+                <li class="nav-item me-2">
+                    <a href="/volunteers/login/" class="btn-login-nav">
+                        🔐 Login
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/volunteers/register/"
+                       class="btn-logout">
+                        ➕ Register
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<!-- Flash Messages -->
+<div class="container mt-3">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert
+                {% if message.tags == 'success' %}alert-success
+                {% elif message.tags == 'error' %}alert-danger
+                {% elif message.tags == 'warning' %}alert-warning
+                {% else %}alert-info{% endif %}
+                alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<!-- Page Content -->
+<div class="page-content">
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
